@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exoplanets
+spec:
+  selector:
+    matchLabels:
+      app: exoplanets
+  template:
+    metadata:
+      labels:
+        app: exoplanets
+    spec:
+      containers:
+      - name: exoplanets
+        image: nginx:1.22
+        env:
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: exoplanets
+              key: DB_USER
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: exoplanets
+type: Opaque
+stringData:
+  DB_USER: "admin"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: exoplanets
+spec:
+  selector:
+    app: exoplanets
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: exoplanets
+spec:
+  to:
+    kind: Service
+    name: exoplanets
